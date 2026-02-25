@@ -30,8 +30,8 @@ export default function AdminLogin() {
                 router.push("/admin");
                 router.refresh();
             }
-        } catch (err) {
-            setError("Authentication service unavailable.");
+        } catch {
+            setError("Invalid credentials");
         } finally {
             setIsLoading(false);
         }

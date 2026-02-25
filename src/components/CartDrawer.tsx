@@ -10,8 +10,8 @@ export function CartDrawer() {
     const { items, isOpen, toggleCart, removeItem, updateQuantity, getCartTotal } = useCartStore();
     const [mounted, setMounted] = useState(false);
 
-    // Prevent hydration errors by only rendering cart on client
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/set-state-in-effect
         setMounted(true);
     }, []);
 

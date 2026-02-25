@@ -10,6 +10,7 @@ interface AddToCartProps {
         name: string;
         price: number;
         imageUrl: string;
+        availableSizes: string[];
     };
 }
 
@@ -37,7 +38,7 @@ export default function AddToCart({ product }: AddToCartProps) {
                     <button className="text-muted hover:text-foreground transition-colors underline underline-offset-4">Sizing Guide</button>
                 </div>
                 <div className="grid grid-cols-4 gap-4">
-                    {['1', '2', '3', '4'].map((size) => (
+                    {product.availableSizes.map((size) => (
                         <button
                             key={size}
                             onClick={() => setSelectedSize(size)}

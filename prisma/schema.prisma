@@ -29,7 +29,8 @@ model Product {
   isAvailable Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-  
+
+  sizes       String   @default("S,M,L,XL")
   orders      OrderItem[]
 }
 

@@ -17,6 +17,13 @@ export default function NewProduct() {
         price: "",
     });
     const [imageFile, setImageFile] = useState<File | null>(null);
+    const [selectedSizes, setSelectedSizes] = useState<string[]>(["S", "M", "L", "XL"]);
+
+    const handleSizeToggle = (size: string) => {
+        setSelectedSizes(prev =>
+            prev.includes(size) ? prev.filter(s => s !== size) : [...prev, size]
+        );
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -34,6 +41,7 @@ export default function NewProduct() {
             data.append("phrase", formData.phrase);
             data.append("description", formData.description);
             data.append("price", formData.price);
+            data.append("sizes", selectedSizes.join(","));
             data.append("image", imageFile);
 
             const res = await fetch("/api/products", {
@@ -48,8 +56,8 @@ export default function NewProduct() {
 
             router.push("/admin/products");
             router.refresh();
-        } catch (err: any) {
-            setError(err.message || "An error occurred during creation.");
+        } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : "An error occurred during creation.");
         } finally {
             setIsLoading(false);
         }
@@ -113,6 +121,29 @@ export default function NewProduct() {
                 </div>
 
                 <div className="space-y-4">
+                    <label className="text-xs tracking-widest text-muted uppercase">Available Proportions</label>
+                    <div className="flex flex-wrap gap-4">
+                        {["S", "M", "L", "XL"].map((size) => (
+                            <button
+                                key={size}
+                                type="button"
+                                onClick={() => handleSizeToggle(size)}
+                                className={`px-6 py-2 border transition-colors text-xs tracking-widest uppercase
+                                    ${selectedSizes.includes(size)
+                                        ? "border-foreground bg-foreground text-background"
+                                        : "border-border/50 hover:bg-white/5 text-foreground"
+                                    }`}
+                            >
+                                {size}
+                            </button>
+                        ))}
+                    </div>
+                    {selectedSizes.length === 0 && (
+                        <p className="text-xs text-red-500">You must select at least one available size.</p>
+                    )}
+                </div>
+
+                <div className="space-y-4">
                     <label className="text-xs tracking-widest text-muted uppercase">Extended Concept (Description)</label>
                     <textarea
                         value={formData.description}
@@ -139,7 +170,7 @@ export default function NewProduct() {
                 </div>
 
                 <div className="pt-8">
-                    <Button type="submit" disabled={isLoading} className="w-full py-4 tracking-[0.2em] text-xs">
+                    <Button type="submit" disabled={isLoading || selectedSizes.length === 0} className="w-full py-4 tracking-[0.2em] text-xs">
                         {isLoading ? "Executing..." : "Inject into Database"}
                     </Button>
                 </div>

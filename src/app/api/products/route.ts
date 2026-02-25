@@ -36,6 +36,8 @@ export async function POST(request: Request) {
         await writeFile(uploadPath, buffer);
         const imageUrl = `/products/${filename}`;
 
+        const sizes = formData.get("sizes") as string;
+
         const product = await prisma.product.create({
             data: {
                 name,
@@ -44,6 +46,7 @@ export async function POST(request: Request) {
                 price,
                 imageUrl,
                 isAvailable: true,
+                sizes: sizes || "S,M,L,XL",
             }
         });
 

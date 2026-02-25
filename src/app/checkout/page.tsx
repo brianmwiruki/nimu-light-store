@@ -19,7 +19,16 @@ export default function CheckoutPage() {
         phone: "",
         address: "",
         city: "",
+        region: "",
     });
+
+    const getShippingCost = () => {
+        if (formData.region === "Nairobi") return 200;
+        if (formData.region === "Outside Nairobi") return 500;
+        return 0;
+    };
+
+    const getTotalAmount = () => getCartTotal() + getShippingCost();
 
     useEffect(() => {
         setMounted(true);
@@ -43,8 +52,8 @@ export default function CheckoutPage() {
                     customerName: `${formData.firstName} ${formData.lastName}`,
                     customerEmail: formData.email,
                     customerPhone: formData.phone,
-                    address: `${formData.address}, ${formData.city}`,
-                    totalAmount: getCartTotal(),
+                    address: `${formData.address}, ${formData.city} (${formData.region})`,
+                    totalAmount: getTotalAmount(),
                     items: items.map(item => ({
                         productId: item.id,
                         quantity: item.quantity,
@@ -61,7 +70,7 @@ export default function CheckoutPage() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     email: formData.email,
-                    amount: getCartTotal(),
+                    amount: getTotalAmount(),
                     orderId: orderData.id,
                     metadata: {
                         custom_fields: items.map(p => ({
@@ -151,11 +160,21 @@ export default function CheckoutPage() {
                             onChange={e => setFormData({ ...formData, city: e.target.value })}
                             className="w-full bg-transparent border-b border-border/50 pb-2 text-sm focus:outline-none focus:border-foreground"
                         />
+                        <select
+                            required
+                            value={formData.region}
+                            onChange={e => setFormData({ ...formData, region: e.target.value })}
+                            className="w-full bg-transparent border-b border-border/50 pb-2 text-sm focus:outline-none focus:border-foreground appearance-none"
+                        >
+                            <option value="" disabled className="bg-[#0a0a0a] text-muted">Select Delivery Region</option>
+                            <option value="Nairobi" className="bg-[#0a0a0a] text-foreground">Nairobi & Environs (KES 200)</option>
+                            <option value="Outside Nairobi" className="bg-[#0a0a0a] text-foreground">Rest of Kenya (KES 500)</option>
+                        </select>
                     </div>
 
                     <div className="pt-8">
                         <Button type="submit" disabled={isLoading} className="w-full py-6 tracking-[0.2em] font-bold uppercase text-sm">
-                            {isLoading ? "Processing..." : `Pay KES ${getCartTotal()}`}
+                            {isLoading ? "Processing..." : `Pay KES ${getTotalAmount()}`}
                         </Button>
                         <p className="text-center text-[10px] tracking-widest text-muted uppercase mt-6 flex items-center justify-center gap-2">
                             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> Payments Secured by Paystack
@@ -195,11 +214,11 @@ export default function CheckoutPage() {
                     </div>
                     <div className="flex justify-between text-muted">
                         <span>Shipping</span>
-                        <span>Calculated at next step</span>
+                        <span>{formData.region ? `KES ${getShippingCost()}` : "Calculated at next step"}</span>
                     </div>
                     <div className="flex justify-between font-bold text-sm pt-4 border-t border-border/50">
                         <span>Total</span>
-                        <span>KES {getCartTotal()}</span>
+                        <span>KES {getTotalAmount()}</span>
                     </div>
                 </div>
             </div>

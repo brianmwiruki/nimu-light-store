@@ -7,7 +7,7 @@ import { NextResponse } from 'next/server';
 export async function POST(request: Request) {
     try {
         const body = await request.json();
-        const { email, amount, orderId, metadata, callback_url } = body;
+        const { email, amount, metadata, callback_url } = body;
 
         // Validate core checkout requirements
         if (!email || amount === undefined) {
@@ -56,10 +56,10 @@ export async function POST(request: Request) {
             reference: data.data.reference
         });
 
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error("Payment Error:", error);
         return NextResponse.json(
-            { error: error.message || 'Internal Server Error' },
+            { error: error instanceof Error ? error.message : 'Internal Server Error' },
             { status: 500 }
         );
     }

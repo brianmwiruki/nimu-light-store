@@ -1,7 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import { Button } from "@/components/Button";
 import AddToCart from "@/components/AddToCart";
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
@@ -56,7 +55,8 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
                         id: product.id,
                         name: product.name,
                         price: product.price,
-                        imageUrl: product.imageUrl
+                        imageUrl: product.imageUrl,
+                        availableSizes: product.sizes.split(",")
                     }} />
                 </div>
             </div>

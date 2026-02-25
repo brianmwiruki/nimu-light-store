@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useState } from "react";
 
 interface ProductCardProps {
@@ -13,7 +12,7 @@ interface ProductCardProps {
     index: number;
 }
 
-export default function ProductCard({ id, name, phrase, price, imageUrl, index }: ProductCardProps) {
+export default function ProductCard({ name, phrase, price, imageUrl, index }: ProductCardProps) {
     const [isHovered, setIsHovered] = useState(false);
 
     return (

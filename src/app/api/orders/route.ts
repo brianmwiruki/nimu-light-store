@@ -19,7 +19,7 @@ export async function POST(request: Request) {
                 totalAmount,
                 status: "PENDING",
                 items: {
-                    create: items.map((item: any) => ({
+                    create: items.map((item: { productId: string; quantity: number }) => ({
                         product: { connect: { id: item.productId } },
                         quantity: item.quantity
                     }))
