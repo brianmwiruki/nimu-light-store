@@ -13,7 +13,7 @@ const WINDOW_MS = 60 * 1000; // Per 1 minute
 export function proxy(request: NextRequest) {
     // Only apply rate limiting to the API routes to protect endpoints like Paystack init
     if (request.nextUrl.pathname.startsWith('/api/')) {
-        let ip = request.ip || request.headers.get('x-forwarded-for') || 'unknown';
+        let ip = request.headers.get('x-forwarded-for') || 'unknown';
 
         // Handle comma-separated list of IPs from x-forwarded-for
         if (ip.includes(',')) {

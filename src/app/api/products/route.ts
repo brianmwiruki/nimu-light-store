@@ -4,12 +4,6 @@ import { prisma } from "@/lib/prisma";
 import { writeFile } from "fs/promises";
 import path from "path";
 
-// Allow handling FormData logic
-export const config = {
-    api: {
-        bodyParser: false,
-    },
-};
 
 export async function GET() {
     const products = await prisma.product.findMany({
