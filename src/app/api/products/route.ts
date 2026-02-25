@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
-import { writeFile } from "fs/promises";
-import path from "path";
-
+import { supabaseAdmin } from "@/lib/supabase-admin";
 
 export async function GET() {
     const products = await prisma.product.findMany({
@@ -28,13 +26,28 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
         }
 
-        // Handle Image Upload locally
+        // Upload image to Supabase Storage
         const buffer = Buffer.from(await imageFile.arrayBuffer());
         const filename = `${Date.now()}-${imageFile.name.replaceAll(" ", "_")}`;
-        const uploadPath = path.join(process.cwd(), "public/products", filename);
 
-        await writeFile(uploadPath, buffer);
-        const imageUrl = `/products/${filename}`;
+        const { error: uploadError } = await supabaseAdmin.storage
+            .from("products")
+            .upload(filename, buffer, {
+                contentType: imageFile.type,
+                upsert: false,
+            });
+
+        if (uploadError) {
+            console.error("Supabase upload error:", uploadError);
+            return NextResponse.json({ error: "Image upload failed" }, { status: 500 });
+        }
+
+        // Get the public URL for the uploaded image
+        const { data: urlData } = supabaseAdmin.storage
+            .from("products")
+            .getPublicUrl(filename);
+
+        const imageUrl = urlData.publicUrl;
 
         const sizes = formData.get("sizes") as string;
 
