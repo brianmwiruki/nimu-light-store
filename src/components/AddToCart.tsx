@@ -45,7 +45,7 @@ export default function AddToCart({ product }: AddToCartProps) {
                             className={`py-4 border transition-colors text-xs tracking-widest uppercase text-center
                                 ${selectedSize === size
                                     ? 'border-foreground bg-foreground text-background'
-                                    : 'border-border/50 hover:bg-white/5 text-foreground'
+                                    : 'border-border/50 hover:bg-black/5 text-foreground'
                                 }`}
                         >
                             {size}
@@ -62,7 +62,7 @@ export default function AddToCart({ product }: AddToCartProps) {
                 >
                     <span className="relative z-10">{selectedSize ? 'Acquire Asset' : 'Select Proportion'}</span>
                     {!selectedSize && (
-                        <div className="absolute inset-0 bg-white/5 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out" />
+                        <div className="absolute inset-0 bg-black/5 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out" />
                     )}
                 </Button>
                 <p className="text-center text-[10px] tracking-widest text-muted uppercase mt-6">

@@ -25,6 +25,8 @@ export default function Navbar() {
 
                 <div className="hidden md:flex items-center space-x-12 text-sm tracking-widest uppercase text-muted hover:text-foreground transition-colors group">
                     <Link href="/drops" className="hover:text-foreground transition-colors">Drops</Link>
+                    <Link href="/contact" className="hover:text-foreground transition-colors">Contact</Link>
+                    <Link href="/track" className="hover:text-foreground transition-colors">Track</Link>
                 </div>
 
                 <div className="flex items-center space-x-6">

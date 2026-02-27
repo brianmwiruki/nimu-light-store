@@ -27,11 +27,40 @@ model Product {
   price       Float
   imageUrl    String
   isAvailable Boolean  @default(true)
+  stock       Int      @default(0)
+  lowStockThreshold Int @default(5)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   sizes       String   @default("S,M,L,XL")
   orders      OrderItem[]
+}
+
+model Coupon {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  discount    Float    // Percentage (e.g., 10 for 10%)
+  isActive    Boolean  @default(true)
+  referralName String?  // Optional influencer/source name
+  expiresAt   DateTime?
+  usageLimit  Int?
+  usageCount  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Newsletter {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  type      String   // PAGE_VIEW, CHECKOUT_START, CHECKOUT_COMPLETE
+  path      String?
+  metadata  Json?
+  createdAt DateTime @default(now())
 }
 
 model Order {
@@ -41,6 +70,7 @@ model Order {
   customerPhone String
   address       String
   totalAmount   Float
+  couponCode    String?
   status        String   @default("PENDING") // PENDING, PAID, SHIPPED
   reference     String?  @unique // Paystack trans reference
   createdAt     DateTime @default(now())

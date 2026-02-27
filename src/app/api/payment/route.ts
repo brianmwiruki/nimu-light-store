@@ -7,7 +7,7 @@ import { NextResponse } from 'next/server';
 export async function POST(request: Request) {
     try {
         const body = await request.json();
-        const { email, amount, metadata, callback_url } = body;
+        const { email, amount, metadata, orderId } = body;
 
         // Validate core checkout requirements
         if (!email || amount === undefined) {
@@ -39,8 +39,11 @@ export async function POST(request: Request) {
                 // Paystack expects amount in the lowest currency unit (e.g., kobo for NGN, cents for USD). Assuming KES here, we multiply by 100.
                 amount: amount * 100,
                 currency: 'KES',
-                metadata,
-                callback_url: callback_url || `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/checkout?success=true`,
+                metadata: {
+                    ...metadata,
+                    orderId,
+                },
+                callback_url: `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/order-success`,
             })
         });
 

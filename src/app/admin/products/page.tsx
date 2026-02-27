@@ -33,29 +33,31 @@ export default async function AdminProducts() {
                 </div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    {products.map((product) => (
-                        <div key={product.id} className="border border-border/50 p-4 flex flex-col space-y-4">
-                            <div className="relative aspect-square w-full bg-border/20">
-                                <Image
-                                    src={product.imageUrl}
-                                    alt={product.name}
-                                    fill
-                                    className="object-cover"
-                                />
+                    {products.map((product: { id: string; name: string; imageUrl: string; price: number; isAvailable: boolean }) => (
+                        <Link key={product.id} href={`/admin/products/${product.id}/edit`} className="group">
+                            <div className="border border-border/50 p-4 flex flex-col space-y-4 hover:border-foreground/40 transition-colors">
+                                <div className="relative aspect-square w-full bg-border/20">
+                                    <Image
+                                        src={product.imageUrl}
+                                        alt={product.name}
+                                        fill
+                                        className="object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
+                                    />
+                                </div>
+                                <div className="space-y-1">
+                                    <h3 className="tracking-widest text-xs uppercase font-bold">{product.name}</h3>
+                                    <p className="text-muted tracking-wide text-xs">KES {product.price}</p>
+                                </div>
+                                <div className="flex items-center justify-between pt-4 border-t border-border/50">
+                                    <span className={`text-[10px] tracking-widest uppercase ${product.isAvailable ? 'text-emerald-500' : 'text-red-500'}`}>
+                                        {product.isAvailable ? 'Available' : 'Draft'}
+                                    </span>
+                                    <span className="text-xs tracking-widest uppercase text-muted group-hover:text-foreground transition-colors">
+                                        Edit
+                                    </span>
+                                </div>
                             </div>
-                            <div className="space-y-1">
-                                <h3 className="tracking-widest text-xs uppercase font-bold">{product.name}</h3>
-                                <p className="text-muted tracking-wide text-xs">KES {product.price}</p>
-                            </div>
-                            <div className="flex items-center justify-between pt-4 border-t border-border/50">
-                                <span className={`text-[10px] tracking-widest uppercase ${product.isAvailable ? 'text-emerald-500' : 'text-red-500'}`}>
-                                    {product.isAvailable ? 'Available' : 'Draft'}
-                                </span>
-                                <Link href={`/admin/products/${product.id}/edit`} className="text-xs tracking-widest uppercase text-muted hover:text-foreground transition-colors">
-                                    Edit
-                                </Link>
-                            </div>
-                        </div>
+                        </Link>
                     ))}
                 </div>
             )}

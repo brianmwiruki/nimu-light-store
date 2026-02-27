@@ -1,6 +1,14 @@
 import ProductCard from "@/components/ProductCard";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+    title: "Drops — Shop All Streetwear",
+    description:
+        "Browse all available Nimu Apparels pieces. Limited drops, oversized fits, handcrafted in Nairobi. Delivery in 24hrs within Nairobi, 3 days across Kenya.",
+};
+
 
 export default async function DropsPage() {
     // Fetch available products from the database
@@ -36,7 +44,7 @@ export default async function DropsPage() {
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-32">
-                        {products.map((product, index) => (
+                        {products.map((product: { id: string; name: string; imageUrl: string; price: number; phrase: string; sizes: string; description: string | null; isAvailable: boolean; createdAt: Date; updatedAt: Date }, index: number) => (
                             <Link href={`/product/${product.id}`} key={product.id}>
                                 <div className="animate-fade-in" style={{ animationDelay: `${(index % 3) * 200 + 400}ms` }}>
                                     <ProductCard {...product} index={index + 1} />

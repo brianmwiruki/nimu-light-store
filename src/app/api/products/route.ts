@@ -50,6 +50,8 @@ export async function POST(request: Request) {
         const imageUrl = urlData.publicUrl;
 
         const sizes = formData.get("sizes") as string;
+        const stock = parseInt(formData.get("stock") as string) || 0;
+        const lowStockThreshold = parseInt(formData.get("lowStockThreshold") as string) || 5;
 
         const product = await prisma.product.create({
             data: {
@@ -60,6 +62,8 @@ export async function POST(request: Request) {
                 imageUrl,
                 isAvailable: true,
                 sizes: sizes || "S,M,L,XL",
+                stock,
+                lowStockThreshold,
             }
         });
 

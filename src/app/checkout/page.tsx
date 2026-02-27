@@ -22,20 +22,87 @@ export default function CheckoutPage() {
         region: "",
     });
 
+    const [couponCode, setCouponCode] = useState("");
+    const [couponDiscount, setCouponDiscount] = useState(0);
+    const [isValidatingCoupon, setIsValidatingCoupon] = useState(false);
+    const [couponError, setCouponError] = useState("");
+    const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+
+    const handleApplyCoupon = async () => {
+        if (!couponCode) return;
+        setIsValidatingCoupon(true);
+        setCouponError("");
+        try {
+            const res = await fetch("/api/coupons/validate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ code: couponCode }),
+            });
+            const data = await res.json();
+            if (res.ok) {
+                setCouponDiscount(data.discount);
+                setAppliedCoupon(data.code);
+                setCouponCode("");
+            } else {
+                setCouponError(data.error);
+            }
+        } catch (err) {
+            setCouponError("Failed to validate coupon");
+        } finally {
+            setIsValidatingCoupon(false);
+        }
+    };
+
     const getShippingCost = () => {
         if (formData.region === "Nairobi") return 200;
         if (formData.region === "Outside Nairobi") return 500;
         return 0;
     };
 
-    const getTotalAmount = () => getCartTotal() + getShippingCost();
+    const getDiscountAmount = () => {
+        return (getCartTotal() * couponDiscount) / 100;
+    };
+
+    const getTotalAmount = () => getCartTotal() + getShippingCost() - getDiscountAmount();
 
     useEffect(() => {
         setMounted(true);
-        if (mounted && items.length === 0) {
-            router.push("/drops");
+        if (mounted) {
+            if (items.length === 0) {
+                router.push("/drops");
+            } else {
+                // Auto-apply referral coupon if present
+                const storedCoupon = localStorage.getItem("referral_coupon");
+                if (storedCoupon && !appliedCoupon) {
+                    setCouponCode(storedCoupon);
+                    // We need a way to trigger handleApplyCoupon or just call the API here
+                    validateStoredCoupon(storedCoupon);
+                    localStorage.removeItem("referral_coupon");
+                }
+            }
         }
     }, [items, mounted, router]);
+
+    const validateStoredCoupon = async (code: string) => {
+        setIsValidatingCoupon(true);
+        try {
+            const res = await fetch("/api/coupons/validate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ code }),
+            });
+            const data = await res.json();
+            if (res.ok) {
+                setCouponDiscount(data.discount);
+                setAppliedCoupon(data.code);
+                setCouponCode("");
+            }
+        } catch (err) {
+            console.error("Failed to auto-apply referal");
+        } finally {
+            setIsValidatingCoupon(false);
+        }
+    };
 
     if (!mounted || items.length === 0) return null;
 
@@ -54,6 +121,7 @@ export default function CheckoutPage() {
                     customerPhone: formData.phone,
                     address: `${formData.address}, ${formData.city} (${formData.region})`,
                     totalAmount: getTotalAmount(),
+                    couponCode: appliedCoupon,
                     items: items.map(item => ({
                         productId: item.id,
                         quantity: item.quantity,
@@ -216,6 +284,45 @@ export default function CheckoutPage() {
                         <span>Shipping</span>
                         <span>{formData.region ? `KES ${getShippingCost()}` : "Calculated at next step"}</span>
                     </div>
+
+                    {appliedCoupon && (
+                        <div className="flex justify-between text-emerald-500 font-bold">
+                            <span>Discount {appliedCoupon}</span>
+                            <span>- KES {getDiscountAmount()}</span>
+                        </div>
+                    )}
+
+                    {!appliedCoupon && (
+                        <div className="pt-2">
+                            <div className="flex gap-2">
+                                <input
+                                    type="text"
+                                    placeholder="COUPON CODE"
+                                    value={couponCode}
+                                    onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                                    className="flex-1 bg-transparent border border-border/50 px-3 py-2 text-[10px] tracking-widest focus:outline-none focus:border-foreground"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={handleApplyCoupon}
+                                    disabled={isValidatingCoupon}
+                                    className="px-4 py-2 border border-border/50 text-[10px] tracking-widest uppercase hover:bg-white/5 transition-colors disabled:opacity-50"
+                                >
+                                    {isValidatingCoupon ? "..." : "Apply"}
+                                </button>
+                            </div>
+                            {couponError && <p className="text-[10px] text-red-500 mt-2 tracking-widest uppercase">{couponError}</p>}
+                        </div>
+                    )}
+                    {formData.region && (
+                        <div className="flex items-center gap-2 py-2 border border-emerald-500/20 bg-emerald-500/5 px-3">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" />
+                            <span className="text-[10px] text-emerald-400 normal-case tracking-wider">
+                                Estimated delivery:{" "}
+                                <strong>{formData.region === "Nairobi" ? "24 hours" : "3 business days"}</strong>
+                            </span>
+                        </div>
+                    )}
                     <div className="flex justify-between font-bold text-sm pt-4 border-t border-border/50">
                         <span>Total</span>
                         <span>KES {getTotalAmount()}</span>

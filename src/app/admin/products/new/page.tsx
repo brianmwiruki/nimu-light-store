@@ -15,6 +15,8 @@ export default function NewProduct() {
         phrase: "",
         description: "",
         price: "",
+        stock: "0",
+        lowStockThreshold: "5",
     });
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [selectedSizes, setSelectedSizes] = useState<string[]>(["S", "M", "L", "XL"]);
@@ -42,6 +44,8 @@ export default function NewProduct() {
             data.append("description", formData.description);
             data.append("price", formData.price);
             data.append("sizes", selectedSizes.join(","));
+            data.append("stock", formData.stock);
+            data.append("lowStockThreshold", formData.lowStockThreshold);
             data.append("image", imageFile);
 
             const res = await fetch("/api/products", {
@@ -116,6 +120,33 @@ export default function NewProduct() {
                             onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                             className="w-full bg-transparent border-b border-border/50 pb-2 text-sm focus:outline-none focus:border-foreground transition-colors"
                             placeholder="3500"
+                        />
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="space-y-4">
+                        <label className="text-xs tracking-widest text-muted uppercase">Stock Level</label>
+                        <input
+                            type="number"
+                            required
+                            min="0"
+                            value={formData.stock}
+                            onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
+                            className="w-full bg-transparent border-b border-border/50 pb-2 text-sm focus:outline-none focus:border-foreground transition-colors"
+                            placeholder="0"
+                        />
+                    </div>
+                    <div className="space-y-4">
+                        <label className="text-xs tracking-widest text-muted uppercase">Low Stock Threshold (Alerts)</label>
+                        <input
+                            type="number"
+                            required
+                            min="0"
+                            value={formData.lowStockThreshold}
+                            onChange={(e) => setFormData({ ...formData, lowStockThreshold: e.target.value })}
+                            className="w-full bg-transparent border-b border-border/50 pb-2 text-sm focus:outline-none focus:border-foreground transition-colors"
+                            placeholder="5"
                         />
                     </div>
                 </div>

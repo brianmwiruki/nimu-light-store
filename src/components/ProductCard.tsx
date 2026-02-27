@@ -34,7 +34,7 @@ export default function ProductCard({ name, phrase, price, imageUrl, index }: Pr
 
                     {/* Hover Overlay */}
                     <div
-                        className={`absolute inset-0 bg-background/60 backdrop-blur-sm mix-blend-overlay transition-opacity duration-700 ${isHovered ? 'opacity-100' : 'opacity-0'}`}
+                        className={`absolute inset-0 bg-background/80 backdrop-blur-sm transition-opacity duration-700 ${isHovered ? 'opacity-100' : 'opacity-0'}`}
                     />
                     <div
                         className={`absolute inset-0 flex items-center justify-center text-foreground tracking-widest text-xs uppercase z-10 transition-opacity duration-500 ${isHovered ? 'opacity-100' : 'opacity-0'}`}
